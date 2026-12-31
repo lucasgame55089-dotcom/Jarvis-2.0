@@ -220,5 +220,109 @@ function clickFeature(n){return actions[n]?.()||showInfo(n,"Módulo não dispon�
 function safeMath(s){if(!/^[0-9+\-*/().%\s^]+$/.test(s))return "Expressão inválida.";try{const r=Function('"use strict";return ('+s.replace(/\^/g,"**")+')')();return Number.isFinite(r)?String(r):"Resultado inválido."}catch{return "Não consegui calcular."}}
 function convert(t,h,f){return showPrompt(t,"Digite valor e direção: "+h+". Ex.: 10,km-mi",v=>{const p=v.split(",");const n=Number(p[0]);if(!Number.isFinite(n))return "Valor inválido.";return /-/.test(p[1]||"")?(n*f).toFixed(3):(n/f).toFixed(3)})}
 function downloadText(n,c){const a=document.createElement("a");const u=URL.createObjectURL(new Blob([c],{type:"text/plain;charset=utf-8"}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function renderModules(){const root=$m("moduleGrid");if(!root)return;const all=groups.flatMap(([category,names])=>names.map(name=>({category,name,active:!!actions[name]})));const q=($m("moduleSearch").value||"").toLowerCase();const cat=$m("moduleCategory").value;root.replaceChildren();all.filter(x=>(cat==="all"||x.category===cat)&&x.name.toLowerCase().includes(q)).forEach((x,i)=>{const b=document.createElement("button");b.className="module-tile"+(x.active?" ready":"");const top=document.createElement("div");top.className="module-tile-top";const symbol=document.createElement("span");symbol.className="module-symbol";symbol.textContent="◇";const number=document.createElement("small");number.className="module-number";number.textContent=String(i+1).padStart(3,"0");top.append(symbol,number);const title=document.createElement("b");title.textContent=x.name;const category=document.createElement("small");category.className="module-category";category.textContent=x.category;const desc=document.createElement("p");desc.textContent=descriptions[x.category]||"Painel local para organizar, estudar ou simular esta função.";const status=document.createElement("em");status.textContent=x.active?"PAINEL DISPONÍVEL":"INTEGRAÇÃO NECESSÁRIA";b.append(top,title,category,desc,status);b.addEventListener("click",()=>{if(x.active){const r=actions[x.name]();if(typeof r==="string"&&r)showInfo(x.name,r)}else showInfo(x.name,"Este módulo ainda precisa de integração própria. Não vou fingir que controla um sistema externo.")});root.append(b)});$m("moduleCount").textContent=all.length+" MÓDULOS • "+all.filter(x=>x.active).length+" PAINÉIS LOCAIS"}
-document.addEventListener("DOMContentLoaded",()=>{renderModules();$m("moduleSearch")?.addEventListener("input",renderModules);$m("moduleCategory")?.addEventListener("change",renderModules);$m("moduleClose")?.addEventListener("click",()=>{$m("moduleModal").close?.();$m("moduleModal").removeAttribute("open")});$m("moduleRun")?.addEventListener("click",()=>{const d=$m("moduleModal");const r=d._run?.(d.querySelector("input").value);d.querySelector("p").textContent=String(r??"Concluído.");d.querySelector("input").hidden=true;d._run=null});document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){$m("moduleSearch")?.focus();e.preventDefault()}if(e.key==="Escape")$m("moduleModal")?.close?.()})});
+
+groups.push(["Garagem holográfica",["Montagem e desmontagem — Tesla Model S"]]);
+function moduleWorkspace(item){
+ let root=document.getElementById("moduleWorkspace");
+ if(!root){root=document.createElement("section");root.id="moduleWorkspace";root.className="module-workspace";document.body.append(root)}
+ root.replaceChildren();root.hidden=false;
+ const head=document.createElement("header");head.className="workspace-head";
+ const brand=document.createElement("div");brand.innerHTML='<small>J.A.R.V.I.S. • ESTAÇÃO DE TRABALHO</small><h2></h2>';brand.querySelector("h2").textContent=item.name;
+ const close=document.createElement("button");close.className="btn";close.textContent="Voltar aos módulos";close.onclick=()=>{root.hidden=true};
+ head.append(brand,close);root.append(head);
+ const meta=document.createElement("div");meta.className="workspace-meta";meta.textContent=item.category+" • PAINEL INDIVIDUAL";root.append(meta);
+ if(item.name==="Montagem e desmontagem — Tesla Model S"){buildTeslaWorkspace(root);return}
+ const grid=document.createElement("div");grid.className="workspace-grid";
+ const left=document.createElement("section");left.className="workspace-panel";
+ const intro=document.createElement("p");intro.textContent=descriptions[item.category]||"Ferramenta dedicada para esta função.";
+ const label=document.createElement("label");label.textContent=item.category==="Cálculos"?"Valores ou expressão":item.category==="Pesquisa"?"Tema da pesquisa":item.category==="Produtividade"?"Informação para organizar":"Entrada deste módulo";
+ const field=document.createElement("textarea");field.placeholder="Digite ou cole as informações que deseja trabalhar neste módulo...";
+ const actionsRow=document.createElement("div");actionsRow.className="workspace-actions";
+ const save=document.createElement("button");save.className="primary";save.textContent="Salvar neste módulo";
+ const clear=document.createElement("button");clear.className="btn";clear.textContent="Limpar";
+ actionsRow.append(save,clear);left.append(intro,label,field,actionsRow);
+ const right=document.createElement("section");right.className="workspace-panel";
+ const outputTitle=document.createElement("h3");outputTitle.textContent="RESULTADO / REGISTROS";
+ const output=document.createElement("div");output.className="workspace-output";output.textContent="Este espaço mostra o resultado ou os registros salvos por este módulo.";
+ const original=document.createElement("button");original.className="btn";original.textContent="Abrir ferramenta específica";
+ right.append(outputTitle,output,original);grid.append(left,right);root.append(grid);
+ const key="jarvis-workspace-"+item.name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+ const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+ const render=()=>{const entries=read();output.replaceChildren();if(!entries.length){output.textContent="Nenhum registro salvo ainda.";return}entries.slice().reverse().forEach(entry=>{const card=document.createElement("article");card.className="workspace-entry";const p=document.createElement("p");p.textContent=entry.text;const small=document.createElement("small");small.textContent=entry.date;card.append(p,small);output.append(card)})};
+ save.onclick=()=>{const value=field.value.trim();if(!value){output.textContent="Digite alguma informação antes de salvar.";return}const entries=read();entries.push({text:value,date:new Date().toLocaleString("pt-BR")});localStorage.setItem(key,JSON.stringify(entries));field.value="";render()};
+ clear.onclick=()=>{field.value=""};
+ original.onclick=()=>{if(actions[item.name]){actions[item.name]();}else{output.textContent="Este módulo ainda não possui integração externa. O painel local permite registrar e organizar dados."}};
+ render();
+}
+function buildTeslaWorkspace(root){
+ const note=document.createElement("p");note.className="tesla-note";note.textContent="Visualizador 3D por arquivo: carregue um modelo GLB/GLTF do Tesla Model S que você tenha direito de usar. A fidelidade visual e a separação das peças dependem do arquivo conter as peças reais separadas.";
+ const controls=document.createElement("div");controls.className="tesla-controls";
+ const file=document.createElement("input");file.type="file";file.accept=".glb,.gltf,model/gltf-binary,model/gltf+json";file.setAttribute("aria-label","Carregar modelo 3D GLB ou GLTF");
+ const explode=document.createElement("button");explode.className="primary";explode.textContent="Separar peças";
+ const assemble=document.createElement("button");assemble.className="btn";assemble.textContent="Montar peças";
+ const reset=document.createElement("button");reset.className="btn";reset.textContent="Centralizar";
+ const status=document.createElement("span");status.textContent="AGUARDANDO MODELO 3D";
+ controls.append(file,explode,assemble,reset,status);
+ const stage=document.createElement("div");stage.className="tesla-stage";stage.innerHTML='<div class="tesla-empty"><b>TESLA MODEL S • HOLOGRAMA</b><span>Carregue um arquivo 3D para iniciar</span><small>Gestos: pinça = separar/selecionar • mão aberta = montar</small></div>';
+ const footer=document.createElement("p");footer.className="tesla-note";footer.textContent="Dica: ative a câmera e o rastreamento de mãos no Modo VR. A detecção de gestos depende de a câmera estar ativa e do modelo ter peças separáveis.";
+ root.append(note,controls,stage,footer);
+ let scene,renderer,camera,model,parts=[],initial=[],raf=0,threeReady=null,drag=false,lastX=0,lastY=0,rx=-.12,ry=.5,exploded=false;
+ async function initThree(){
+  if(threeReady)return threeReady;
+  threeReady=(async()=>{
+   const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+   const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
+   const {OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");
+   return {THREE,GLTFLoader,OrbitControls};
+  })();return threeReady;
+ }
+ function animate(){if(!renderer)return;raf=requestAnimationFrame(animate);renderer.render(scene,camera)}
+ function setExploded(on){
+  exploded=on;parts.forEach((p,i)=>{const base=initial[i];const dir=base.clone().sub(model.position);if(dir.length()<.001)dir.set((i%3)-1,1,((i+1)%3)-1);dir.normalize();const amount=on?(.35+(i%4)*.08):0;p.position.copy(base).addScaledVector(dir,amount)});status.textContent=on?"PEÇAS SEPARADAS":"MODELO MONTADO";
+ }
+ async function loadFile(f){
+  if(!f)return;status.textContent="CARREGANDO MODELO...";
+  try{
+   const {THREE,GLTFLoader,OrbitControls}=await initThree();
+   if(renderer){cancelAnimationFrame(raf);renderer.dispose();stage.replaceChildren()}
+   scene=new THREE.Scene();scene.background=new THREE.Color(0x031321);
+   camera=new THREE.PerspectiveCamera(40,Math.max(1,stage.clientWidth)/Math.max(1,stage.clientHeight),.01,1000);camera.position.set(4,2.7,5);
+   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.append(renderer.domElement);
+   scene.add(new THREE.HemisphereLight(0x9beaff,0x07111d,2));const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,7,5);scene.add(light);
+   const url=URL.createObjectURL(f);const gltf=await new GLTFLoader().loadAsync(url);URL.revokeObjectURL(url);model=gltf.scene;scene.add(model);
+   const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());model.position.sub(center);const scale=3/Math.max(size.x,size.y,size.z);model.scale.setScalar(scale);
+   parts=[];initial=[];model.traverse(o=>{if(o.isMesh){parts.push(o);initial.push(o.position.clone())}});
+   const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(0,0,0);orbit.update();
+   const floor=new THREE.GridHelper(8,24,0x168dbb,0x10344b);floor.position.y=-size.y*scale/2;scene.add(floor);
+   status.textContent="MODELO CARREGADO • "+parts.length+" PEÇAS/MALHAS";
+   stage.onpointerdown=e=>{drag=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)};
+   stage.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-lastX)*.008;rx+=(e.clientY-lastY)*.008;lastX=e.clientX;lastY=e.clientY;model.rotation.set(rx,ry,0)};
+   stage.onpointerup=()=>drag=false;stage.onpointercancel=()=>drag=false;
+   animate();
+  }catch(e){status.textContent="FALHA AO ABRIR • USE GLB/GLTF COMPATÍVEL";stage.textContent="Não foi possível carregar este arquivo. Tente um GLB/GLTF válido e leve."}
+ }
+ file.addEventListener("change",()=>loadFile(file.files?.[0]));
+ explode.onclick=()=>{if(!model){status.textContent="CARREGUE UM MODELO PRIMEIRO";return}setExploded(true)};
+ assemble.onclick=()=>{if(!model){status.textContent="CARREGUE UM MODELO PRIMEIRO";return}setExploded(false)};
+ reset.onclick=()=>{if(model){rx=-.12;ry=.5;model.rotation.set(rx,ry,0);camera.position.set(4,2.7,5)}};
+ document.addEventListener("jarvis-hand-gesture",e=>{if(!root.isConnected||!model)return;if(e.detail?.gesture==="pinch")setExploded(!exploded);if(e.detail?.gesture==="open")setExploded(false)});
+}
+function renderModules(){
+ const root=$m("moduleGrid");if(!root)return;
+ const all=groups.flatMap(([category,names])=>names.map(name=>({category,name,active:!!actions[name]||name==="Montagem e desmontagem — Tesla Model S"})));
+ const q=($m("moduleSearch").value||"").toLowerCase(),cat=$m("moduleCategory").value;root.replaceChildren();
+ all.filter(x=>(cat==="all"||x.category===cat)&&x.name.toLowerCase().includes(q)).forEach((x,i)=>{
+  const b=document.createElement("button");b.className="module-tile ready";const top=document.createElement("div");top.className="module-tile-top";
+  const symbol=document.createElement("span");symbol.className="module-symbol";symbol.textContent=x.name.includes("Tesla")?"◇":"✧";
+  const number=document.createElement("small");number.className="module-number";number.textContent=String(i+1).padStart(3,"0");top.append(symbol,number);
+  const title=document.createElement("b");title.textContent=x.name;const category=document.createElement("small");category.className="module-category";category.textContent=x.category;
+  const desc=document.createElement("p");desc.textContent=x.name.includes("Tesla")?"Visualizador 3D com montagem, desmontagem e controle por gestos usando um modelo GLB/GLTF carregado por você.":(descriptions[x.category]||"Interface individual para esta função.");
+  const status=document.createElement("em");status.textContent="ABRIR PAINEL INDIVIDUAL";b.append(top,title,category,desc,status);b.addEventListener("click",()=>moduleWorkspace(x));root.append(b)
+ });
+ $m("moduleCount").textContent=all.length+" MÓDULOS • "+all.length+" INTERFACES";
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ renderModules();$m("moduleSearch")?.addEventListener("input",renderModules);$m("moduleCategory")?.addEventListener("change",renderModules);
+ $m("moduleClose")?.addEventListener("click",()=>{$m("moduleModal").close?.();$m("moduleModal").removeAttribute("open")});
+ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){$m("moduleSearch")?.focus();e.preventDefault()}if(e.key==="Escape"){$m("moduleWorkspace")?.setAttribute("hidden","")}})
+});
