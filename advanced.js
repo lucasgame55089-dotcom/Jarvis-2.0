@@ -11,7 +11,8 @@ const groups=[
 ["Entretenimento",["Sorteador","Número aleatório","Dado virtual","Cara ou coroa","Gerador de ideias","Quiz rápido","Perguntas de conhecimento","Curiosidades","Abrir jogos web","Modo gamer"]],
 ["Segurança",["Central de privacidade","Permissões do site","Verificar HTTPS","Gerador de senha local","Dica de senha segura","Bloqueio visual","Pausa de privacidade","Status da câmera","Status do microfone","Guia de segurança"]],
 ["Desenvolvimento",["Editor de texto","Formatador JSON","Validador JSON","Codificador Base64","Decodificador Base64","Gerador UUID","Visualizador de JSON","Teste de expressão","Documentação web","Atalhos de teclado"]],
-["Assistente",["Comandos por voz","Resposta falada","Perguntar sobre imagem","Mostrar imagens","Explicar assunto","Criar resumo","Plano passo a passo","Modo pergunta e resposta","Comandos personalizados","Ajuda do JARVIS"]]
+["Assistente",["Comandos por voz","Resposta falada","Perguntar sobre imagem","Mostrar imagens","Explicar assunto","Criar resumo","Plano passo a passo","Modo pergunta e resposta","Comandos personalizados","Ajuda do JARVIS"]],
+["Oficina Stark",["Laboratório holográfico 3D","Projetista de armadura (conceitual)","Simulador de engenharia","Análise de materiais","Análise física e química","Painel HUD de demonstração","Mapa tático fictício","Monitor de energia simulado","Diagnóstico de danos simulado","Simulador de voo","Identificação visual consentida","Analisador de cenário seguro","Central de aliados (rascunhos)","Controle de robôs em sandbox","Auditoria defensiva de rede","Análise de criptografia didática","Reconstrução de cena fictícia","Gestão Stark simulada","Esquadrão de drones virtual","Protocolo Ficha Limpa (simulação)","Coordenação Legião de Ferro (simulação)","Verônica / Hulkbuster (simulação)","Monitor biométrico demonstrativo","Laboratório de novos materiais"]]
 ];
 const actions={
 "Painel de status":()=>showInfo("Painel de status","Conexão: "+(navigator.onLine?"online":"offline")+". Navegador: "+navigator.userAgent),
@@ -132,8 +133,49 @@ const actions={
 "Plano passo a passo":()=>showPrompt("Plano","Qual objetivo deseja dividir em etapas?",v=>{localStorage.setItem("jarvis-plan",v);return "Objetivo salvo. Use a lista de tarefas para registrar etapas."}),
 "Modo pergunta e resposta":()=>showInfo("Perguntas e respostas","Respostas geradas por IA exigem um provedor conectado."),
 "Comandos personalizados":()=>showPrompt("Comando personalizado","Digite nome e ação separados por dois pontos:",v=>{const i=v.indexOf(":");if(i<1)return "Formato inválido.";const a=JSON.parse(localStorage.getItem("jarvis-custom")||"[]");a.push({name:v.slice(0,i).trim(),action:v.slice(i+1).trim()});localStorage.setItem("jarvis-custom",JSON.stringify(a));return "Comando salvo."}),
+"Laboratório holográfico 3D":()=>openHoloLab(),
+"Projetista de armadura (conceitual)":()=>showPrompt("Projetista conceitual","Descreva a aparência e o objetivo não funcional da armadura:",v=>"Conceito registrado: "+v+". Posso ajudar com estética, ergonomia e materiais seguros; não projeto armas ou sistemas de combate."),
+"Simulador de engenharia":()=>showPrompt("Simulador de engenharia","Informe uma hipótese ou componente para análise conceitual:",v=>"Hipótese registrada: "+v+". Resultado real exige dados, modelos validados e supervisão técnica."),
+"Análise de materiais":()=>showPrompt("Análise de materiais","Informe o material e a propriedade que deseja estudar:",v=>"Consulta preparada para: "+v+". Posso comparar propriedades publicadas, sem certificar segurança estrutural."),
+"Análise física e química":()=>showPrompt("Análise científica","Qual fenômeno ou material deseja estudar?",v=>"Tema registrado: "+v+". A análise será educativa; não substitui laboratório ou profissional."),
+"Painel HUD de demonstração":()=>showInfo("HUD de demonstração","HUD fictício ativo: mapa ilustrativo, bússola visual, telemetria cenográfica e indicadores sem conexão com equipamento real."),
+"Mapa tático fictício":()=>showInfo("Mapa de cenário","Mapa cenográfico aberto. Não contém rastreamento real nem recomenda ações contra pessoas."),
+"Monitor de energia simulado":()=>showInfo("Energia simulada","NÚCLEO: 98% • CARGA: ESTÁVEL • FONTE: DADOS FICTÍCIOS. Nenhum reator ou bateria real está conectado."),
+"Diagnóstico de danos simulado":()=>showInfo("Diagnóstico simulado","Integridade visual: 100% • Sensores: demonstração • Nenhum dano físico foi medido."),
+"Simulador de voo":()=>showInfo("Simulador de voo","Ambiente virtual demonstrativo. Não envia comandos a drones, veículos ou aeronaves."),
+"Identificação visual consentida":()=>showInfo("Identificação visual","Posso ajudar a classificar objetos não sensíveis na câmera. Não identifico pessoas nem faço reconhecimento facial."),
+"Analisador de cenário seguro":()=>showPrompt("Analisador de cenário","Descreva um cenário fictício para avaliar riscos gerais:",v=>"Riscos gerais a revisar: ambiente, distância, obstáculos, comunicação e plano de emergência. Cenário: "+v),
+"Central de aliados (rascunhos)":()=>showPrompt("Central de aliados","Escreva uma mensagem para preparar um rascunho:",v=>"Rascunho preparado (não enviado): "+v),
+"Controle de robôs em sandbox":()=>showInfo("Robôs em sandbox","Painel virtual disponível para comandos fictícios. Não controla motores, ferramentas ou máquinas reais."),
+"Auditoria defensiva de rede":()=>showInfo("Auditoria defensiva","Modo educativo: inventário de ativos próprios, atualização, autenticação forte e revisão de logs. Sem invasão ou acesso não autorizado."),
+"Análise de criptografia didática":()=>showPrompt("Criptografia didática","Digite um conceito ou cifra clássica para estudar:",v=>"Roteiro didático preparado para: "+v+". Não quebra contas, senhas ou criptografia de terceiros."),
+"Reconstrução de cena fictícia":()=>showPrompt("Reconstrução de cena","Descreva uma cena fictícia e as evidências inventadas:",v=>"Quadro de reconstrução conceitual criado para: "+v+". Evidências reais exigem cadeia de custódia e análise especializada."),
+"Gestão Stark simulada":()=>showInfo("Gestão Stark","Painel empresarial fictício: projetos 4 • orçamento demonstrativo • alertas 0. Sem conexão com empresas ou contas reais."),
+"Esquadrão de drones virtual":()=>showInfo("Esquadrão virtual","Unidades virtuais: 3 • status: simulação • controle físico desativado."),
+"Protocolo Ficha Limpa (simulação)":()=>showInfo("Ficha Limpa — simulação","Protocolo demonstrativo: sistemas virtuais encerrados. Nenhuma máquina, armadura ou dispositivo real foi afetado."),
+"Coordenação Legião de Ferro (simulação)":()=>showInfo("Legião de Ferro","Unidades cenográficas: 5 • coordenação virtual. Não controla robôs reais nem executa missões."),
+"Verônica / Hulkbuster (simulação)":()=>showInfo("Verônica / Hulkbuster","Interface conceitual de montagem e diagnóstico visual. Sem controle de atuadores, armamentos ou equipamento real."),
+"Monitor biométrico demonstrativo":()=>showInfo("Monitor biométrico","Sem sensor conectado. Não há leitura de sinais vitais nem avaliação médica."),
+"Laboratório de novos materiais":()=>showPrompt("Novos materiais","Qual propriedade deseja investigar (resistência, condutividade, densidade etc.)?",v=>"Plano de pesquisa bibliográfica criado para: "+v+". Não é possível criar ou validar um elemento químico pelo navegador."),
 "Ajuda do JARVIS":()=>showInfo("Ajuda","Pesquise um módulo pelo nome ou escolha uma categoria. Alguns recursos dependem do navegador, permissões ou serviços externos.")
 };
+function openHoloLab(){
+let panel=document.getElementById("holoLab");if(panel){panel.remove();return}
+panel=document.createElement("section");panel.id="holoLab";panel.style.cssText="position:fixed;z-index:9999;inset:5vh 4vw;background:#041426f5;border:1px solid #39dfff;border-radius:16px;box-shadow:0 0 40px #00bfff55;padding:16px;color:#dffaff;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto";
+const head=document.createElement("header");head.style.cssText="width:100%;display:flex;justify-content:space-between;align-items:center;font:14px Orbitron,Arial";head.textContent="LABORATÓRIO HOLOGRÁFICO 3D";
+const close=document.createElement("button");close.textContent="Fechar";close.className="btn";close.onclick=()=>panel.remove();head.append(close);
+const stage=document.createElement("div");stage.style.cssText="width:min(72vw,340px);height:min(48vh,300px);display:grid;place-items:center;perspective:700px;touch-action:none;border:1px solid #1d6486;border-radius:12px;background:radial-gradient(ellipse,#0a3550,#03101e)";
+const cube=document.createElement("div");cube.style.cssText="width:110px;height:110px;position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(30deg);transition:transform .05s linear";
+for(let i=0;i<6;i++){const face=document.createElement("div");face.style.cssText="position:absolute;inset:0;border:2px solid #75efff;background:#0ba8d522;box-shadow:inset 0 0 24px #27dfff55,0 0 12px #23cfff66;";const transforms=["translateZ(55px)","rotateY(180deg) translateZ(55px)","rotateY(90deg) translateZ(55px)","rotateY(-90deg) translateZ(55px)","rotateX(90deg) translateZ(55px)","rotateX(-90deg) translateZ(55px)"];face.style.transform=transforms[i];cube.append(face)}
+stage.append(cube);let rx=-22,ry=30,drag=false,lastX=0,lastY=0;
+stage.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-lastX)*.8;rx-=(e.clientY-lastY)*.8;lastX=e.clientX;lastY=e.clientY;cube.style.transform="rotateX("+rx+"deg) rotateY("+ry+"deg)"});
+stage.addEventListener("pointerup",()=>drag=false);stage.addEventListener("pointercancel",()=>drag=false);
+const hint=document.createElement("p");hint.textContent="Arraste com o dedo ou mouse para girar o holograma. Modelo geométrico demonstrativo, sem física ou peças reais.";hint.style.cssText="text-align:center;color:#8bc9dc;font:12px Rajdhani,Arial";
+const reset=document.createElement("button");reset.className="btn";reset.textContent="Centralizar modelo";reset.onclick=()=>{rx=-22;ry=30;cube.style.transform="rotateX(-22deg) rotateY(30deg)"};
+panel.append(head,stage,hint,reset);document.body.append(panel)
+}
+
 function showInfo(t,msg){const d=$m("moduleModal");d.querySelector("h3").textContent=t;d.querySelector("p").textContent=String(msg);d.querySelector("input").hidden=true;d.querySelector(".modal-actions").hidden=false;d.showModal?.();if(!d.open)d.setAttribute("open","")}
 function showPrompt(t,h,fn){const d=$m("moduleModal");d.querySelector("h3").textContent=t;d.querySelector("p").textContent=h;const i=d.querySelector("input");i.hidden=false;i.value="";d.querySelector(".modal-actions").hidden=false;d._run=fn;d.showModal?.();if(!d.open)d.setAttribute("open","");i.focus()}
 function notify(t,b){if("Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b});else showInfo(t,b)}
