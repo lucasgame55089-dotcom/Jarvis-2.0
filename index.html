@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030914">
+  <meta name="description" content="JARVIS 2.0 — interface de central de comando holográfica.">
+  <title>J.A.R.V.I.S. 2.0 — Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <main class="command-center">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◈</span><span>J.A.R.V.I.S.</span><small>COMMAND CENTER / 2.0</small></div>
+      <div class="system-pill"><i></i><span id="systemState">SISTEMA ONLINE</span></div>
+      <div class="top-meta"><span id="dateLabel">--/--/----</span><b id="clock">--:--:--</b></div>
+      <button class="icon-button" id="fullscreenBtn" title="Tela cheia" aria-label="Ativar tela cheia">⛶</button>
+    </header>
+
+    <section class="dashboard">
+      <aside class="left-column">
+        <section class="panel health-panel">
+          <div class="panel-heading"><span>DIAGNÓSTICO DO SISTEMA</span><span class="live-dot">● LIVE</span></div>
+          <div class="health-content"><div class="health-ring"><strong>100%</strong><small>INTEGRIDADE</small></div><div class="health-copy"><b>Todos os sistemas</b><span>Funcionamento normal</span><div class="mini-bars"><i></i><i></i><i></i><i></i></div></div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">USO DO PROCESSADOR</div>
+          <div class="metric-row"><span>NÚCLEO 01</span><div class="bar"><i style="width:38%"></i></div><b id="cpu1">38%</b></div>
+          <div class="metric-row"><span>NÚCLEO 02</span><div class="bar"><i style="width:52%"></i></div><b id="cpu2">52%</b></div>
+          <div class="metric-row"><span>NÚCLEO 03</span><div class="bar"><i style="width:27%"></i></div><b id="cpu3">27%</b></div>
+          <div class="metric-row"><span>NÚCLEO 04</span><div class="bar"><i style="width:44%"></i></div><b id="cpu4">44%</b></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">MEMÓRIA DO SISTEMA</div>
+          <div class="metric-row"><span>RAM</span><div class="bar"><i style="width:61%"></i></div><b>61%</b></div>
+          <div class="metric-row"><span>ARMAZENAMENTO</span><div class="bar"><i style="width:34%"></i></div><b>34%</b></div>
+          <div class="memory-note">MONITORAMENTO LOCAL</div>
+        </section>
+        <section class="panel network-panel">
+          <div class="panel-heading">REDE</div>
+          <div class="network-stats"><span>CONEXÃO <b id="networkState">AGUARDANDO</b></span><span>LATÊNCIA <b>—</b></span></div>
+          <div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </section>
+      </aside>
+
+      <section class="center-column">
+        <div class="hero-title"><h1>JARVIS</h1><p>JUST A RATHER VERY INTELLIGENT SYSTEM</p></div>
+        <div class="core-stage">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <div class="orbit-ticks"></div>
+          <div class="core-halo"></div><div class="core"><div class="core-inner"></div></div>
+          <span class="orbit-node node-a"></span><span class="orbit-node node-b"></span><span class="orbit-node node-c"></span><span class="orbit-node node-d"></span>
+          <div class="core-label">AI CORE <small>V 2.0.0</small></div>
+          <div class="floating-data data-left"><b>POWER</b><strong>100%</strong><small>NOMINAL</small></div>
+          <div class="floating-data data-right"><b>CORE TEMP.</b><strong>32°C</strong><small>STABLE</small></div>
+          <div class="holo-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-base"></div><small>HOLOGRAPHIC LINK</small></div>
+        </div>
+        <div class="status-banner"><span class="status-symbol">◈</span><div><small>STATUS DO SISTEMA</small><strong id="mainStatus">TODOS OS SISTEMAS OPERACIONAIS</strong></div><div class="status-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <nav class="dock" aria-label="Atalhos principais">
+          <button data-panel="overview" class="dock-button active" title="Visão geral">⌂</button>
+          <button data-panel="diagnostics" class="dock-button" title="Diagnóstico">◎</button>
+          <button data-panel="memory" class="dock-button" title="Memória">▤</button>
+          <button data-panel="tools" class="dock-button" title="Ferramentas">⌘</button>
+          <button data-panel="settings" class="dock-button" title="Configurações">⚙</button>
+        </nav>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel uptime-panel">
+          <div class="panel-heading">TEMPO DE ATIVIDADE</div><strong id="uptime">00:00:00</strong><small>SESSÃO ATUAL</small>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">MÓDULOS DO SISTEMA</div>
+          <div class="module-row"><span class="module-icon">✧</span><div><b>AI CORE</b><small>PRONTO</small></div><em>●</em></div>
+          <div class="module-row"><span class="module-icon">◉</span><div><b>INTERFACE HOLOGRÁFICA</b><small>ATIVA</small></div><em>●</em></div>
+          <div class="module-row"><span class="module-icon">⌁</span><div><b>ANÁLISE</b><small>EM ESPERA</small></div><em>●</em></div>
+          <div class="module-row"><span class="module-icon">◇</span><div><b>CONTROLE DE SESSÃO</b><small>ATIVO</small></div><em>●</em></div>
+        </section>
+        <section class="panel suit-panel">
+          <div class="panel-heading">DIAGNÓSTICO HOLOGRÁFICO</div>
+          <div class="suit-content"><div class="suit-figure"><div class="suit-head"></div><div class="suit-torso"></div><div class="suit-arm left"></div><div class="suit-arm right"></div><div class="suit-leg left"></div><div class="suit-leg right"></div></div><div class="suit-stats"><span>ENERGIA <b>100%</b></span><span>SENSORES <b>100%</b></span><span>MOBILIDADE <b>100%</b></span><span>INTEGRIDADE <b>100%</b></span></div></div>
+          <div class="panel-foot">SIMULAÇÃO VISUAL — SEM CONTROLE DE HARDWARE</div>
+        </section>
+        <section class="panel activity-panel">
+          <div class="panel-heading">ATIVIDADE RECENTE</div>
+          <div class="activity-item"><i></i><span>Interface inicializada<small>AGORA</small></span></div>
+          <div class="activity-item"><i></i><span>Diagnóstico concluído<small>AGORA</small></span></div>
+          <div class="activity-item"><i></i><span>Aguardando comando<small>EM ESPERA</small></span></div>
+        </section>
+      </aside>
+    </section>
+    <footer class="bottom-bar"><span>J.A.R.V.I.S. 2.0 <b>•</b> INTERFACE EXPERIMENTAL</span><span id="footerMessage">AGUARDANDO COMANDO DO OPERADOR</span><span>CONEXÃO LOCAL <i></i></span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
