@@ -1,100 +1,72 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#030914">
-  <meta name="description" content="JARVIS 2.0 — interface de central de comando holográfica.">
-  <title>J.A.R.V.I.S. 2.0 — Command Center</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030b16"><meta name="description" content="JARVIS 2.0 — central holográfica experimental">
+<title>J.A.R.V.I.S. 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="scanlines" aria-hidden="true"></div>
-  <main class="command-center">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">◈</span><span>J.A.R.V.I.S.</span><small>COMMAND CENTER / 2.0</small></div>
-      <div class="system-pill"><i></i><span id="systemState">SISTEMA ONLINE</span></div>
-      <div class="top-meta"><span id="dateLabel">--/--/----</span><b id="clock">--:--:--</b></div>
-      <button class="icon-button" id="fullscreenBtn" title="Tela cheia" aria-label="Ativar tela cheia">⛶</button>
-    </header>
-
-    <section class="dashboard">
-      <aside class="left-column">
-        <section class="panel health-panel">
-          <div class="panel-heading"><span>DIAGNÓSTICO DO SISTEMA</span><span class="live-dot">● LIVE</span></div>
-          <div class="health-content"><div class="health-ring"><strong>100%</strong><small>INTEGRIDADE</small></div><div class="health-copy"><b>Todos os sistemas</b><span>Funcionamento normal</span><div class="mini-bars"><i></i><i></i><i></i><i></i></div></div></div>
-        </section>
-        <section class="panel">
-          <div class="panel-heading">USO DO PROCESSADOR</div>
-          <div class="metric-row"><span>NÚCLEO 01</span><div class="bar"><i style="width:38%"></i></div><b id="cpu1">38%</b></div>
-          <div class="metric-row"><span>NÚCLEO 02</span><div class="bar"><i style="width:52%"></i></div><b id="cpu2">52%</b></div>
-          <div class="metric-row"><span>NÚCLEO 03</span><div class="bar"><i style="width:27%"></i></div><b id="cpu3">27%</b></div>
-          <div class="metric-row"><span>NÚCLEO 04</span><div class="bar"><i style="width:44%"></i></div><b id="cpu4">44%</b></div>
-        </section>
-        <section class="panel">
-          <div class="panel-heading">MEMÓRIA DO SISTEMA</div>
-          <div class="metric-row"><span>RAM</span><div class="bar"><i style="width:61%"></i></div><b>61%</b></div>
-          <div class="metric-row"><span>ARMAZENAMENTO</span><div class="bar"><i style="width:34%"></i></div><b>34%</b></div>
-          <div class="memory-note">MONITORAMENTO LOCAL</div>
-        </section>
-        <section class="panel network-panel">
-          <div class="panel-heading">REDE</div>
-          <div class="network-stats"><span>CONEXÃO <b id="networkState">AGUARDANDO</b></span><span>LATÊNCIA <b>—</b></span></div>
-          <div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </section>
-      </aside>
-
-      <section class="center-column">
-        <div class="hero-title"><h1>JARVIS</h1><p>JUST A RATHER VERY INTELLIGENT SYSTEM</p></div>
-        <div class="core-stage">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-          <div class="orbit-ticks"></div>
-          <div class="core-halo"></div><div class="core"><div class="core-inner"></div></div>
-          <span class="orbit-node node-a"></span><span class="orbit-node node-b"></span><span class="orbit-node node-c"></span><span class="orbit-node node-d"></span>
-          <div class="core-label">AI CORE <small>V 2.0.0</small></div>
-          <div class="floating-data data-left"><b>POWER</b><strong>100%</strong><small>NOMINAL</small></div>
-          <div class="floating-data data-right"><b>CORE TEMP.</b><strong>32°C</strong><small>STABLE</small></div>
-          <div class="holo-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-base"></div><small>HOLOGRAPHIC LINK</small></div>
-        </div>
-        <div class="status-banner"><span class="status-symbol">◈</span><div><small>STATUS DO SISTEMA</small><strong id="mainStatus">TODOS OS SISTEMAS OPERACIONAIS</strong></div><div class="status-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        <nav class="dock" aria-label="Atalhos principais">
-          <button data-panel="overview" class="dock-button active" title="Visão geral">⌂</button>
-          <button data-panel="diagnostics" class="dock-button" title="Diagnóstico">◎</button>
-          <button data-panel="memory" class="dock-button" title="Memória">▤</button>
-          <button data-panel="tools" class="dock-button" title="Ferramentas">⌘</button>
-          <button data-panel="settings" class="dock-button" title="Configurações">⚙</button>
-        </nav>
-      </section>
-
-      <aside class="right-column">
-        <section class="panel uptime-panel">
-          <div class="panel-heading">TEMPO DE ATIVIDADE</div><strong id="uptime">00:00:00</strong><small>SESSÃO ATUAL</small>
-        </section>
-        <section class="panel">
-          <div class="panel-heading">MÓDULOS DO SISTEMA</div>
-          <div class="module-row"><span class="module-icon">✧</span><div><b>AI CORE</b><small>PRONTO</small></div><em>●</em></div>
-          <div class="module-row"><span class="module-icon">◉</span><div><b>INTERFACE HOLOGRÁFICA</b><small>ATIVA</small></div><em>●</em></div>
-          <div class="module-row"><span class="module-icon">⌁</span><div><b>ANÁLISE</b><small>EM ESPERA</small></div><em>●</em></div>
-          <div class="module-row"><span class="module-icon">◇</span><div><b>CONTROLE DE SESSÃO</b><small>ATIVO</small></div><em>●</em></div>
-        </section>
-        <section class="panel suit-panel">
-          <div class="panel-heading">DIAGNÓSTICO HOLOGRÁFICO</div>
-          <div class="suit-content"><div class="suit-figure"><div class="suit-head"></div><div class="suit-torso"></div><div class="suit-arm left"></div><div class="suit-arm right"></div><div class="suit-leg left"></div><div class="suit-leg right"></div></div><div class="suit-stats"><span>ENERGIA <b>100%</b></span><span>SENSORES <b>100%</b></span><span>MOBILIDADE <b>100%</b></span><span>INTEGRIDADE <b>100%</b></span></div></div>
-          <div class="panel-foot">SIMULAÇÃO VISUAL — SEM CONTROLE DE HARDWARE</div>
-        </section>
-        <section class="panel activity-panel">
-          <div class="panel-heading">ATIVIDADE RECENTE</div>
-          <div class="activity-item"><i></i><span>Interface inicializada<small>AGORA</small></span></div>
-          <div class="activity-item"><i></i><span>Diagnóstico concluído<small>AGORA</small></span></div>
-          <div class="activity-item"><i></i><span>Aguardando comando<small>EM ESPERA</small></span></div>
-        </section>
-      </aside>
-    </section>
-    <footer class="bottom-bar"><span>J.A.R.V.I.S. 2.0 <b>•</b> INTERFACE EXPERIMENTAL</span><span id="footerMessage">AGUARDANDO COMANDO DO OPERADOR</span><span>CONEXÃO LOCAL <i></i></span></footer>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+<main class="app">
+<header class="topbar">
+ <div class="brand"><span class="brand-icon">◈</span><div><b>J.A.R.V.I.S.</b><small>COMMAND CENTER 2.0</small></div></div>
+ <div class="online"><i></i><span id="netState">CONECTANDO</span></div>
+ <div class="top-actions"><span id="date">--/--/----</span><b id="clock">--:--:--</b><button class="btn compact" id="fullBtn" title="Expandir para tela cheia">⛶</button></div>
+</header>
+<section class="layout">
+ <aside class="sidebar">
+  <div class="section-label">CENTRAL DE CONTROLE</div>
+  <button class="nav active" data-view="home"><span>◈</span> Visão geral <small>Resumo do sistema</small></button>
+  <button class="nav" data-view="ai"><span>✧</span> Assistente IA <small>Converse com Jarvis</small></button>
+  <button class="nav" data-view="vr"><span>◎</span> Modo VR <small>Câmera e mãos</small></button>
+  <button class="nav" data-view="tools"><span>⌘</span> Ferramentas <small>Utilidades rápidas</small></button>
+  <div class="side-note"><i></i><div><b>JARVIS ONLINE</b><small>Interface experimental</small></div></div>
+ </aside>
+ <section class="main-content">
+  <div class="view active" id="view-home">
+   <div class="welcome"><div><span class="eyebrow">SISTEMA DE COMANDO</span><h1>Bom te ver.</h1><p>Todos os módulos principais em um só lugar.</p></div><div class="date-card"><small>HORA LOCAL</small><b id="bigClock">--:--</b><small id="fullDate">--</small></div></div>
+   <div class="core-card">
+    <div class="core-copy"><span class="eyebrow">NÚCLEO CENTRAL</span><h2>JARVIS <em>AI</em></h2><p>Interface holográfica ativa</p><div class="core-status"><i></i> SISTEMA PRONTO</div></div>
+    <div class="core-visual"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core-orb"><span>J</span></div><b class="orbit-dot"></b></div>
+   </div>
+   <div class="section-title"><div><span class="eyebrow">MONITORAMENTO</span><h2>Painel do sistema</h2></div><span class="muted">Indicadores ilustrativos</span></div>
+   <div class="stats-grid">
+    <article class="stat"><span class="stat-icon">◉</span><small>INTEGRIDADE VISUAL</small><b>100%</b><div class="track"><i style="width:100%"></i></div><p>Interface funcionando</p></article>
+    <article class="stat"><span class="stat-icon">⌁</span><small>CONEXÃO</small><b id="connectionText">—</b><div class="track"><i id="connectionBar" style="width:75%"></i></div><p>Estado da rede do navegador</p></article>
+    <article class="stat"><span class="stat-icon">◷</span><small>TEMPO DE SESSÃO</small><b id="uptime">00:00</b><div class="track"><i style="width:60%"></i></div><p>Desde que abriu o painel</p></article>
+   </div>
+   <div class="quick-grid">
+    <button class="quick" data-open="ai"><span>✧</span><b>Conversar com Jarvis</b><small>Assistente local</small><strong>ABRIR →</strong></button>
+    <button class="quick" data-open="vr"><span>◎</span><b>Iniciar modo VR</b><small>Câmera e rastreamento</small><strong>ABRIR →</strong></button>
+    <button class="quick" data-open="tools"><span>⌘</span><b>Ferramentas</b><small>Relógio, notas e busca</small><strong>ABRIR →</strong></button>
+   </div>
+  </div>
+  <div class="view" id="view-ai">
+   <div class="view-heading"><span class="eyebrow">INTERAÇÃO INTELIGENTE</span><h1>Assistente JARVIS</h1><p>Converse em português ou use um dos comandos rápidos.</p></div>
+   <div class="assistant-card"><div class="assistant-head"><div class="assistant-avatar">J</div><div><b>JARVIS</b><small><i></i> Assistente local ativo</small></div><span class="local-tag">SEM CHAVE / LOCAL</span></div>
+    <div class="chat-log" id="chatLog" aria-live="polite"><div class="bubble jarvis"><b>JARVIS</b> Olá! Posso ajudar com cálculos simples, hora, data, abrir ferramentas e pesquisas na web. Minha versão atual funciona localmente e ainda não é um modelo generativo completo.</div></div>
+    <form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Digite uma mensagem ou comando..." aria-label="Mensagem para Jarvis"><button class="primary" type="submit">Enviar ↗</button></form>
+    <div class="suggestions"><button data-prompt="Que horas são?">Que horas são?</button><button data-prompt="Que dia é hoje?">Que dia é hoje?</button><button data-prompt="Abra as ferramentas">Abrir ferramentas</button><button data-prompt="Pesquise sobre inteligência artificial">Pesquisar na web</button></div>
+   </div>
+   <p class="notice">Sobre a IA: esta versão inclui um assistente local por comandos, sem custo e sem chave. Para respostas livres de um modelo avançado, será necessário conectar um provedor de IA; não vou fingir que o modo local já faz isso.</p>
+  </div>
+  <div class="view" id="view-vr">
+   <div class="view-heading"><span class="eyebrow">VISÃO COMPUTACIONAL</span><h1>Modo VR</h1><p>Visualize a câmera e experimente o rastreamento de mãos.</p></div>
+   <div class="vr-layout"><div class="camera-card"><div class="camera-top"><b>VISÃO AO VIVO</b><span id="cameraStatus">CÂMERA DESLIGADA</span></div><div class="camera-stage" id="cameraStage"><video id="cameraVideo" autoplay playsinline muted></video><canvas id="handCanvas"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><span>◎</span><b>Visão da câmera</b><small>Toque em “Ativar câmera” para começar.</small></div><div class="camera-crosshair"></div></div><div class="camera-actions"><button class="primary" id="cameraBtn">Ativar câmera</button><button class="btn" id="handBtn" disabled>Ativar rastreamento</button><button class="btn danger" id="stopCameraBtn" disabled>Desligar</button></div></div>
+    <div class="vr-info"><article class="info-card"><span>01</span><b>Câmera</b><p>Mostra a imagem capturada pelo próprio aparelho. O vídeo não é enviado automaticamente.</p></article><article class="info-card"><span>02</span><b>Rastreamento de mãos</b><p>Usa a biblioteca MediaPipe no navegador para localizar pontos da mão, se a conexão permitir carregar o modelo.</p></article><article class="info-card"><span>03</span><b>Privacidade</b><p>A câmera só liga após sua autorização. Desligue quando terminar.</p></article><div class="hand-readout"><small>DETECÇÃO</small><b id="handState">AGUARDANDO CÂMERA</b></div></div></div>
+  </div>
+  <div class="view" id="view-tools">
+   <div class="view-heading"><span class="eyebrow">UTILIDADES</span><h1>Ferramentas</h1><p>Pequenas funções úteis dentro do painel.</p></div>
+   <div class="tools-grid"><article class="tool-card"><span>◷</span><h3>Cronômetro</h3><b id="stopwatch">00:00.0</b><div class="tool-actions"><button class="primary" id="startWatch">Iniciar</button><button class="btn" id="resetWatch">Zerar</button></div></article>
+   <article class="tool-card"><span>▤</span><h3>Bloco de notas</h3><textarea id="notes" placeholder="Escreva uma nota..."></textarea><small>As notas ficam apenas nesta sessão.</small></article>
+   <article class="tool-card"><span>⌕</span><h3>Pesquisa rápida</h3><form id="searchForm" class="search-form"><input id="searchInput" placeholder="O que deseja pesquisar?"><button class="primary">Buscar</button></form><small>Abre os resultados em uma nova aba.</small></article>
+   <article class="tool-card"><span>▣</span><h3>Calculadora</h3><input id="calcInput" inputmode="decimal" placeholder="Ex.: (12 + 8) * 3"><b class="calc-result" id="calcResult">Resultado aparecerá aqui</b><button class="primary" id="calcBtn">Calcular</button></article></div>
+  </div>
+ </section>
+</section>
+<footer class="footer"><span>J.A.R.V.I.S. 2.0</span><span>PROJETO EXPERIMENTAL • CONTROLE LOCAL</span><span id="footerStatus">AGUARDANDO COMANDO</span></footer>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
