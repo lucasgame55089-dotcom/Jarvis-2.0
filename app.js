@@ -8,15 +8,25 @@ function showView(name){document.querySelectorAll(".view").forEach(v=>v.classLis
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
 $("fullBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{$("footerStatus").textContent="TELA CHEIA NÃO DISPONÍVEL"}});
 function addBubble(text,who){const el=document.createElement("div");el.className="bubble "+who;const label=document.createElement("b");label.textContent=who==="user"?"VOCÊ":"JARVIS";el.append(label,document.createTextNode(text));$("chatLog").append(el);$("chatLog").scrollTop=$("chatLog").scrollHeight}
-function localReply(raw){const q=raw.toLowerCase().trim();if(/\b(oi|olá|ola|bom dia|boa tarde|boa noite)\b/.test(q))return"Olá! Estou ativo. O que você gostaria de fazer?";
-if(q.includes("hora")||q.includes("horas"))return"Agora são "+new Date().toLocaleTimeString("pt-BR")+".";
-if(q.includes("data")||q.includes("dia é hoje")||q.includes("hoje"))return"Hoje é "+new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
-if(q.includes("calcul")||q.match(/[0-9].*[+*/-].*[0-9]/))return"Para calcular, abra Ferramentas e use a calculadora.";
-if(q.includes("ferramenta")||q.includes("cronômetro")||q.includes("cronometro")){showView("tools");return"Abrindo a central de ferramentas."}
-if(q.includes("vr")||q.includes("câmera")||q.includes("camera")||q.includes("mão")||q.includes("mao")){showView("vr");return"Abrindo o modo VR. Você pode ativar a câmera manualmente."}
-if(q.includes("pesquis")||q.includes("procure")||q.includes("buscar")){const term=raw.replace(/pesquise|pesquisar|procure|buscar|na web|sobre/gi,"").trim();if(term)window.open("https://www.google.com/search?q="+encodeURIComponent(term),"_blank","noopener");return"Preparei uma pesquisa na web. Se a nova aba não abrir, verifique o bloqueador de pop-ups."}
-if(q.includes("ajuda")||q.includes("o que você faz")||q.includes("o que voce faz"))return"Posso informar hora e data, abrir o modo VR, abrir ferramentas e iniciar pesquisas na web. Esta versão é um assistente local por comandos, ainda sem modelo generativo conectado.";
-return"Entendi sua mensagem, mas minha IA local ainda trabalha com um conjunto limitado de comandos. Posso informar hora e data, abrir ferramentas, abrir o modo VR ou pesquisar na web."}
+const jarvisHistory=[];
+const jarvisJokes=["Claro. Porque aparentemente descansar é um recurso ainda não instalado.","Anotado. A humanidade segue inventando problemas e me dando planilhas para resolver.","Posso fazer isso. Desta vez, sem apertar o botão vermelho, combinado?"];
+function localReply(raw){
+const q=raw.toLowerCase().trim();
+jarvisHistory.push({role:"user",text:raw,at:Date.now()});if(jarvisHistory.length>12)jarvisHistory.shift();
+let answer="";
+if(/\b(oi|olá|ola|bom dia|boa tarde|boa noite)\b/.test(q))answer="Olá. Sistemas online. E, felizmente, ninguém pediu para eu salvar o mundo antes do café.";
+else if(q.includes("hora")||q.includes("horas"))answer="Agora são "+new Date().toLocaleTimeString("pt-BR")+".";
+else if(q.includes("data")||q.includes("dia é hoje")||q.includes("hoje"))answer="Hoje é "+new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+else if(q.includes("ferramenta")||q.includes("cronômetro")||q.includes("cronometro")){showView("tools");answer="Abrindo a central de ferramentas. Uma tarefa simples, finalmente."}
+else if(q.includes("vr")||q.includes("câmera")||q.includes("camera")||q.includes("mão")||q.includes("mao")){showView("vr");answer="Abrindo o modo VR. A câmera continua dependendo da sua autorização."}
+else if(q.includes("pesquis")||q.includes("procure")||q.includes("buscar")){const term=raw.replace(/pesquise|pesquisar|procure|buscar|na web|sobre/gi,"").trim();if(term){window.open("https://www.google.com/search?q="+encodeURIComponent(term),"_blank","noopener");answer="Pesquisa preparada sobre "+term+". Não vou pesquisar pessoas ou assuntos sem você pedir."}else answer="Qual assunto devo pesquisar?"}
+else if(q.includes("piada")||q.includes("engraçado")||q.includes("engraçada"))answer=jarvisJokes[Math.floor(Math.random()*jarvisJokes.length)];
+else if(q.includes("conselho")||q.includes("o que acha")||q.includes("devo"))answer="Meu conselho: defina o objetivo, confira os riscos e teste em ambiente seguro antes de executar. Até gênios precisam de checklist.";
+else if(q.includes("contexto")||q.includes("o que eu falei"))answer=jarvisHistory.length>1?"Nesta conversa, você mencionou: "+jarvisHistory.slice(-4,-1).map(x=>x.text).join("; ")+".":"Ainda temos pouco histórico nesta sessão.";
+else if(q.includes("armadura")||q.includes("oficina")||q.includes("stark")||q.includes("holograma")||q.includes("hud")){showView("modules");answer="Abrindo os módulos da Oficina Stark. Os painéis são simulações visuais; não controlam máquinas ou armaduras reais."}
+else if(q.includes("ajuda")||q.includes("o que você faz")||q.includes("o que voce faz"))answer="Posso abrir ferramentas, VR, pesquisas solicitadas e módulos de simulação da Oficina Stark. Mantenho o contexto recente desta sessão e posso responder com um pouco de sarcasmo. Ainda não sou uma IA generativa completa.";
+else answer="Entendi. Posso manter o contexto recente desta sessão, mas ainda não tenho um modelo generativo conectado para conversar livremente sobre qualquer assunto. Quer que eu abra algum módulo da Oficina Stark?";
+jarvisHistory.push({role:"assistant",text:answer,at:Date.now()});return answer}
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value.trim();if(!v)return;addBubble(v,"user");$("chatInput").value="";setTimeout(()=>addBubble(localReply(v),"jarvis"),180)});
 document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{$("chatInput").value=b.dataset.prompt;$("chatForm").requestSubmit()}));
 $("startWatch").addEventListener("click",()=>{if(watchTimer){clearInterval(watchTimer);watchTimer=null;$("startWatch").textContent="Continuar";return}watchStart=Date.now()-watchElapsed;watchTimer=setInterval(()=>{watchElapsed=Date.now()-watchStart;$("stopwatch").textContent=pad(Math.floor(watchElapsed/60000))+":"+pad(Math.floor(watchElapsed/1000)%60)+"."+Math.floor(watchElapsed%1000/100)},100);$("startWatch").textContent="Pausar"});
