@@ -22,6 +22,7 @@
   <button class="nav" data-view="ai"><span>✧</span> Assistente IA <small>Converse com Jarvis</small></button>
   <button class="nav" data-view="vr"><span>◎</span> Modo VR <small>Câmera e mãos</small></button>
   <button class="nav" data-view="tools"><span>⌘</span> Ferramentas <small>Utilidades rápidas</small></button>
+  <button class="nav" data-view="modules"><span>✦</span> 120 módulos <small>Central expandida</small></button>
   <div class="side-note"><i></i><div><b>JARVIS ONLINE</b><small>Interface experimental</small></div></div>
  </aside>
  <section class="main-content">
@@ -57,6 +58,11 @@
    <div class="vr-layout"><div class="camera-card"><div class="camera-top"><b>VISÃO AO VIVO</b><span id="cameraStatus">CÂMERA DESLIGADA</span></div><div class="camera-stage" id="cameraStage"><video id="cameraVideo" autoplay playsinline muted></video><canvas id="handCanvas"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><span>◎</span><b>Visão da câmera</b><small>Toque em “Ativar câmera” para começar.</small></div><div class="camera-crosshair"></div></div><div class="camera-actions"><button class="primary" id="cameraBtn">Ativar câmera</button><button class="btn" id="handBtn" disabled>Ativar rastreamento</button><button class="btn" id="objectBtn" disabled>Iniciar reconhecimento</button><button class="btn danger" id="stopCameraBtn" disabled>Desligar</button></div><section class="object-hud" aria-live="polite"><div class="object-hud-head"><span>◈ ANÁLISE VISUAL</span><b id="objectStatus">AGUARDANDO ATIVAÇÃO</b></div><div class="object-result"><div class="object-thumb" id="objectThumb">◎</div><div class="object-copy"><small>OBJETO IDENTIFICADO</small><h3 id="objectName">Aguardando objeto</h3><p id="objectDescription">O detector só identifica categorias conhecidas. Não fará pesquisas sobre pessoas automaticamente.</p></div></div><p class="object-disclaimer">Reconhecimento experimental. Quando houver dúvida, o Jarvis não vai inventar uma identificação.</p></section><section class="voice-hud"><div class="object-hud-head"><span>◉ CONVERSE COM JARVIS</span><b id="voiceStatus">MICROFONE DESLIGADO</b></div><p class="voice-hint">Toque no microfone e pergunte sobre um assunto. Ex.: “Quem é Neymar?” ou “Me mostre imagens de planetas”.</p><div class="voice-actions"><button class="primary" id="voiceBtn">🎙 Falar com Jarvis</button><button class="btn" id="voiceStopBtn">Parar áudio</button></div><div class="voice-answer" id="voiceAnswer">Aguardando sua pergunta...</div><div class="research-grid" id="researchGrid"></div></section></div>
     <div class="vr-info"><article class="info-card"><span>01</span><b>Câmera</b><p>Mostra a imagem capturada pelo próprio aparelho. O vídeo não é enviado automaticamente.</p></article><article class="info-card"><span>02</span><b>Rastreamento de mãos</b><p>Usa a biblioteca MediaPipe no navegador para localizar pontos da mão, se a conexão permitir carregar o modelo.</p></article><article class="info-card"><span>03</span><b>Privacidade</b><p>A câmera só liga após sua autorização. Desligue quando terminar.</p></article><div class="hand-readout"><small>DETECÇÃO</small><b id="handState">AGUARDANDO CÂMERA</b></div></div></div>
   </div>
+  <div class="view" id="view-modules">
+   <div class="view-heading"><span class="eyebrow">EXPANSÃO DO SISTEMA</span><h1>Central de módulos</h1><p>120 recursos organizados por categoria. Os módulos disponíveis executam ações reais no navegador.</p></div>
+   <div class="module-controls"><input id="moduleSearch" placeholder="Buscar função..." aria-label="Buscar função"><select id="moduleCategory"><option value="all">Todas as categorias</option><option>Sistema</option><option>Cálculos</option><option>Produtividade</option><option>Pesquisa</option><option>Internet</option><option>Visual</option><option>Dispositivo</option><option>Organização</option><option>Entretenimento</option><option>Segurança</option><option>Desenvolvimento</option><option>Assistente</option></select><b id="moduleCount">120 MÓDULOS</b></div>
+   <div class="module-grid" id="moduleGrid"></div>
+  </div>
   <div class="view" id="view-tools">
    <div class="view-heading"><span class="eyebrow">UTILIDADES</span><h1>Ferramentas</h1><p>Pequenas funções úteis dentro do painel.</p></div>
    <div class="tools-grid"><article class="tool-card"><span>◷</span><h3>Cronômetro</h3><b id="stopwatch">00:00.0</b><div class="tool-actions"><button class="primary" id="startWatch">Iniciar</button><button class="btn" id="resetWatch">Zerar</button></div></article>
@@ -68,5 +74,6 @@
 </section>
 <footer class="footer"><span>J.A.R.V.I.S. 2.0</span><span>PROJETO EXPERIMENTAL • CONTROLE LOCAL</span><span id="footerStatus">AGUARDANDO COMANDO</span></footer>
 </main>
-<script type="module" src="app.js"></script>
+<dialog id="moduleModal" class="module-modal"><h3>JARVIS</h3><p></p><input hidden autocomplete="off"><div class="modal-actions"><button id="moduleRun" class="primary">Executar</button><button id="moduleClose" class="btn">Fechar</button></div></dialog>
+<script type="module" src="app.js"></script><script src="advanced.js"></script>
 </body></html>
