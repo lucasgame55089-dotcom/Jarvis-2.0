@@ -1,58 +1,32 @@
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const startedAt = Date.now();
-  const pad = (n) => String(n).padStart(2, "0");
-  const updateClock = () => {
-    const now = new Date();
-    $("clock").textContent = [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join(":");
-    $("dateLabel").textContent = now.toLocaleDateString("pt-BR");
-    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-    $("uptime").textContent = [pad(Math.floor(elapsed / 3600)), pad(Math.floor(elapsed / 60) % 60), pad(elapsed % 60)].join(":");
-  };
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  const connection = navigator.onLine ? "CONECTADO" : "OFFLINE";
-  $("networkState").textContent = connection;
-  window.addEventListener("online", () => $("networkState").textContent = "CONECTADO");
-  window.addEventListener("offline", () => $("networkState").textContent = "OFFLINE");
-
-  $("fullscreenBtn").addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      else await document.exitFullscreen();
-    } catch (_) {
-      $("footerMessage").textContent = "TELA CHEIA INDISPONÍVEL NESTE NAVEGADOR";
-    }
-  });
-
-  document.querySelectorAll(".dock-button").forEach((button) => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".dock-button").forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
-      const labels = {
-        overview: ["VISÃO GERAL", "PAINEL PRINCIPAL ATIVO"],
-        diagnostics: ["DIAGNÓSTICO", "MÓDULOS VERIFICADOS — SIMULAÇÃO VISUAL"],
-        memory: ["MEMÓRIA", "MÓDULO DE MEMÓRIA AGUARDANDO INTEGRAÇÃO"],
-        tools: ["FERRAMENTAS", "CENTRAL DE FERRAMENTAS SELECIONADA"],
-        settings: ["CONFIGURAÇÕES", "CONFIGURAÇÕES DA INTERFACE"]
-      };
-      const [title, message] = labels[button.dataset.panel] || labels.overview;
-      $("footerMessage").textContent = title + " • " + message;
-    });
-  });
-
-  // Indicadores visuais ilustrativos; não representam telemetria real do aparelho.
-  const ids = ["cpu1", "cpu2", "cpu3", "cpu4"];
-  setInterval(() => {
-    ids.forEach((id) => {
-      const value = 20 + Math.floor(Math.random() * 65);
-      $(id).textContent = value + "%";
-      const bar = $(id).previousElementSibling.firstElementChild;
-      if (bar) bar.style.width = value + "%";
-    });
-  }, 2600);
-
-  $("systemState").textContent = "SISTEMA ONLINE";
-  $("mainStatus").textContent = "TODOS OS SISTEMAS OPERACIONAIS";
-})();
+const $=id=>document.getElementById(id);
+const started=Date.now();let watchStart=0,watchElapsed=0,watchTimer=null,cameraStream=null,handRunner=null,handActive=false,handScriptPromise=null;
+const pad=n=>String(n).padStart(2,"0");
+function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("pt-BR",{hour12:false});$("bigClock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("date").textContent=d.toLocaleDateString("pt-BR");$("fullDate").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});const s=Math.floor((Date.now()-started)/1000);$("uptime").textContent=pad(Math.floor(s/60))+":"+pad(s%60)}
+tick();setInterval(tick,1000);
+function setNetwork(){const on=navigator.onLine;$("netState").textContent=on?"CONECTADO":"OFFLINE";$("connectionText").textContent=on?"ONLINE":"OFFLINE";$("connectionBar").style.width=on?"100%":"12%"}setNetwork();addEventListener("online",setNetwork);addEventListener("offline",setNetwork);
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("footerStatus").textContent=({home:"VISÃO GERAL",ai:"ASSISTENTE LOCAL",vr:"MODO VR",tools:"FERRAMENTAS"})[name]||"ONLINE";if(name==="vr")$("handState").textContent=cameraStream?"CÂMERA PRONTA":"AGUARDANDO CÂMERA"}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
+$("fullBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{$("footerStatus").textContent="TELA CHEIA NÃO DISPONÍVEL"}});
+function addBubble(text,who){const el=document.createElement("div");el.className="bubble "+who;const label=document.createElement("b");label.textContent=who==="user"?"VOCÊ":"JARVIS";el.append(label,document.createTextNode(text));$("chatLog").append(el);$("chatLog").scrollTop=$("chatLog").scrollHeight}
+function localReply(raw){const q=raw.toLowerCase().trim();if(/\b(oi|olá|ola|bom dia|boa tarde|boa noite)\b/.test(q))return"Olá! Estou ativo. O que você gostaria de fazer?";
+if(q.includes("hora")||q.includes("horas"))return"Agora são "+new Date().toLocaleTimeString("pt-BR")+".";
+if(q.includes("data")||q.includes("dia é hoje")||q.includes("hoje"))return"Hoje é "+new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+if(q.includes("calcul")||q.match(/[0-9].*[+*/-].*[0-9]/))return"Para calcular, abra Ferramentas e use a calculadora.";
+if(q.includes("ferramenta")||q.includes("cronômetro")||q.includes("cronometro")){showView("tools");return"Abrindo a central de ferramentas."}
+if(q.includes("vr")||q.includes("câmera")||q.includes("camera")||q.includes("mão")||q.includes("mao")){showView("vr");return"Abrindo o modo VR. Você pode ativar a câmera manualmente."}
+if(q.includes("pesquis")||q.includes("procure")||q.includes("buscar")){const term=raw.replace(/pesquise|pesquisar|procure|buscar|na web|sobre/gi,"").trim();if(term)window.open("https://www.google.com/search?q="+encodeURIComponent(term),"_blank","noopener");return"Preparei uma pesquisa na web. Se a nova aba não abrir, verifique o bloqueador de pop-ups."}
+if(q.includes("ajuda")||q.includes("o que você faz")||q.includes("o que voce faz"))return"Posso informar hora e data, abrir o modo VR, abrir ferramentas e iniciar pesquisas na web. Esta versão é um assistente local por comandos, ainda sem modelo generativo conectado.";
+return"Entendi sua mensagem, mas minha IA local ainda trabalha com um conjunto limitado de comandos. Posso informar hora e data, abrir ferramentas, abrir o modo VR ou pesquisar na web."}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value.trim();if(!v)return;addBubble(v,"user");$("chatInput").value="";setTimeout(()=>addBubble(localReply(v),"jarvis"),180)});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{$("chatInput").value=b.dataset.prompt;$("chatForm").requestSubmit()}));
+$("startWatch").addEventListener("click",()=>{if(watchTimer){clearInterval(watchTimer);watchTimer=null;$("startWatch").textContent="Continuar";return}watchStart=Date.now()-watchElapsed;watchTimer=setInterval(()=>{watchElapsed=Date.now()-watchStart;$("stopwatch").textContent=pad(Math.floor(watchElapsed/60000))+":"+pad(Math.floor(watchElapsed/1000)%60)+"."+Math.floor(watchElapsed%1000/100)},100);$("startWatch").textContent="Pausar"});
+$("resetWatch").addEventListener("click",()=>{clearInterval(watchTimer);watchTimer=null;watchElapsed=0;$("stopwatch").textContent="00:00.0";$("startWatch").textContent="Iniciar"});
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchInput").value.trim();if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener")});
+$("calcBtn").addEventListener("click",()=>{const expr=$("calcInput").value.trim();if(!/^[0-9+*/().%\s-]+$/.test(expr)||!expr){$("calcResult").textContent="Digite uma expressão matemática válida.";return}try{const result=Function('"use strict";return ('+expr+')')();$("calcResult").textContent=Number.isFinite(result)?"Resultado: "+result:"Expressão inválida"}catch{$("calcResult").textContent="Não foi possível calcular."}});
+async function startCamera(){if(!navigator.mediaDevices?.getUserMedia){$("cameraStatus").textContent="NAVEGADOR SEM SUPORTE";$("handState").textContent="USE HTTPS E UM NAVEGADOR COMPATÍVEL";return}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});$("cameraVideo").srcObject=cameraStream;await $("cameraVideo").play();$("cameraPlaceholder").hidden=true;$("cameraStatus").textContent="CÂMERA ATIVA";$("cameraBtn").disabled=true;$("handBtn").disabled=false;$("stopCameraBtn").disabled=false;$("handState").textContent="CÂMERA PRONTA";$("footerStatus").textContent="CÂMERA ATIVA — PROCESSAMENTO LOCAL"}catch(err){$("cameraStatus").textContent="FALHA AO ABRIR CÂMERA";$("handState").textContent=err.name==="NotAllowedError"?"PERMISSÃO NEGADA":"VERIFIQUE A PERMISSÃO E TENTE NOVAMENTE";$("footerStatus").textContent="CÂMERA NÃO FOI INICIADA"}}
+function stopCamera(){handActive=false;if(handRunner){handRunner.close();handRunner=null}if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$("cameraVideo").srcObject=null;$("cameraPlaceholder").hidden=false;$("cameraStatus").textContent="CÂMERA DESLIGADA";$("cameraBtn").disabled=false;$("handBtn").disabled=true;$("handBtn").textContent="Ativar rastreamento";$("stopCameraBtn").disabled=true;$("handState").textContent="AGUARDANDO CÂMERA";const c=$("handCanvas");c.width=0;c.height=0}
+$("cameraBtn").addEventListener("click",startCamera);$("stopCameraBtn").addEventListener("click",stopCamera);
+async function loadHands(){if(handScriptPromise)return handScriptPromise;handScriptPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js";s.onload=resolve;s.onerror=()=>reject(new Error("Não foi possível carregar o módulo de mãos"));document.head.append(s)});return handScriptPromise}
+$("handBtn").addEventListener("click",async()=>{if(handActive){handActive=false;if(handRunner){handRunner.close();handRunner=null}$("handBtn").textContent="Ativar rastreamento";$("handState").textContent="RASTREAMENTO PAUSADO";return}try{$("handState").textContent="CARREGANDO MODELO...";await loadHands();if(!window.Hands)throw new Error("Biblioteca indisponível");handRunner=new window.Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});handRunner.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.55,minTrackingConfidence:.5});handRunner.onResults(results=>{const video=$("cameraVideo"),canvas=$("handCanvas"),ctx=canvas.getContext("2d");if(!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.clearRect(0,0,canvas.width,canvas.height);const hands=results.multiHandLandmarks||[];hands.forEach(points=>{ctx.fillStyle="#64f2ff";points.forEach(p=>{ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,5,0,Math.PI*2);ctx.fill()});ctx.strokeStyle="#20bfff";ctx.lineWidth=3;for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20],[5,9,13,17]]){ctx.beginPath();chain.forEach((id,i)=>{const p=points[id];if(i)ctx.lineTo(p.x*canvas.width,p.y*canvas.height);else ctx.moveTo(p.x*canvas.width,p.y*canvas.height)});ctx.stroke()}});$("handState").textContent=hands.length?hands.length+" MÃO(S) DETECTADA(S)":"PROCURANDO MÃOS"});handActive=true;$("handBtn").textContent="Pausar rastreamento";$("handState").textContent="RASTREAMENTO ATIVO";async function loop(){if(!handActive||!handRunner)return;try{await handRunner.send({image:$("cameraVideo")})}catch(e){}if(handActive)requestAnimationFrame(loop)}loop()}catch(err){handActive=false;$("handState").textContent="NÃO FOI POSSÍVEL CARREGAR O RASTREAMENTO";$("handBtn").textContent="Tentar novamente"}});
+addEventListener("pagehide",stopCamera);
+$("footerStatus").textContent="SISTEMA PRONTO — ESCOLHA UM MÓDULO";
