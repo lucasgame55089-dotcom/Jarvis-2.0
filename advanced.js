@@ -139,7 +139,7 @@ function showPrompt(t,h,fn){const d=$m("moduleModal");d.querySelector("h3").text
 function notify(t,b){if("Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b});else showInfo(t,b)}
 function openUrl(u){window.open(u,"_blank","noopener,noreferrer");return "Abrindo página."}
 function searchPrompt(base,label){showPrompt("Pesquisa",label,v=>{openUrl(base+encodeURIComponent(v));return "Pesquisa aberta em outra aba."})}
-function clickIf(id){const e=$m(id);if(e&&!e.disabled){e.click();return "Comando enviado."}return showInfo("Recurso","Este recurso não está disponível nesta tela ou depende de permissão.")}
+function clickIf(id){if(id.startsWith("view-")){const nav=document.querySelector('.nav[data-view="'+id.slice(5)+'"]');if(nav){nav.click();return "Módulo aberto."}}const e=$m(id);if(e&&!e.disabled){e.click();return "Comando enviado."}return showInfo("Recurso","Este recurso não está disponível nesta tela ou depende de permissão.")}
 function clickFeature(n){return actions[n]?.()||showInfo(n,"Módulo não disponível.")}
 function safeMath(s){if(!/^[0-9+\-*/().%\s^]+$/.test(s))return "Expressão inválida.";try{const r=Function('"use strict";return ('+s.replace(/\^/g,"**")+')')();return Number.isFinite(r)?String(r):"Resultado inválido."}catch{return "Não consegui calcular."}}
 function convert(t,h,f){return showPrompt(t,"Digite valor e direção: "+h+". Ex.: 10,km-mi",v=>{const p=v.split(",");const n=Number(p[0]);if(!Number.isFinite(n))return "Valor inválido.";return /-/.test(p[1]||"")?(n*f).toFixed(3):(n/f).toFixed(3)})}
